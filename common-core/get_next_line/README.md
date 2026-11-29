@@ -95,7 +95,7 @@ The function keeps the data that was read but not yet returned in a `static char
 
 ### Handling very long lines
 
-Appending a small chunk to an ever-growing string with `ft_strjoin` copies the whole string every time, so total cost grows quadratically with the line length. To avoid this, `read_to_saved` doubles the size of each `read` on every loop iteration. A line of `N` bytes then needs only about `log N` reads and joins, and total copying stays close to linear.
+Appending small chunks to a growing string with ft_strjoin copies the whole string on every read, which is quadratic for very long lines. Instead, read_to_saved reads directly into saved_buffer with a constant BUFFER_SIZE, and ft_grow doubles the buffer capacity only when it is full. Total copying stays linear in the line length, and only the newly read chunk is scanned for \n.
 
 ## Resources
 
