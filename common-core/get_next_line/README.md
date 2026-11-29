@@ -4,57 +4,54 @@
 
 ## Description
 
-**get_next_line** is a 42 School C programming project whose goal is to implement a function that reads and returns a single line at a time from a file descriptor (`fd`).
+`get_next_line` is a C function that returns one line at a time from a file descriptor. Each call to `get_next_line(fd)` returns the next line, including the terminating `\n` when there is one, and returns `NULL` when there is nothing left to read or when an error occurs.
 
-Repeated calls to `get_next_line(fd)` allow reading a text file (or standard input) line by line until reaching End-of-File (EOF) or encountering an error. Each returned line includes the terminating newline character (`\n`), except when the end of the file is reached and does not end with a `\n`.
+The goal of the project is to learn about:
 
-This project introduces and reinforces key C concepts:
-- **Static variables** and persistent state across function calls.
-- **Low-level file I/O** using the `read()` system call and understanding how the OS kernel tracks the file offset per file descriptor.
-- **Dynamic memory management** (`malloc` / `free`) with strict leak prevention and error handling.
-- **Compile-time macros** (`BUFFER_SIZE`) and handling arbitrary buffer sizes (from `1` to `10000000+`).
+- **Static variables**, to keep state between function calls.
+- **File descriptors** and the `read` system call.
+- **Dynamic memory management**, with no leaks and no double frees.
+- Reading input of unknown size with an arbitrary `BUFFER_SIZE`.
 
-### Project Files
+### Prototype
 
-| File | Description |
-| :--- | :--- |
-| `get_next_line.h` | Function prototypes, standard headers, and default `BUFFER_SIZE` macro definition. |
-| `get_next_line.c` | Core `get_next_line()` implementation along with `read_to_saved()`, `extract_line()`, `update_saved()`, and `free_all()`. |
-| `get_next_line_utils.c` | NULL-safe string helper functions: `ft_strlen()`, `ft_strchr()`, and `ft_strjoin()`. |
+```c
+char	*get_next_line(int fd);
+```
 
----
+### Files
+
+| File | Content |
+| --- | --- |
+| `get_next_line.c` | `get_next_line`, `read_to_saved`, `extract_line`, `update_saved`, `free_all` |
+| `get_next_line_utils.c` | `ft_strchr`, `ft_strjoin`, `ft_strlen` |
+| `get_next_line.h` | Prototypes, includes and the default `BUFFER_SIZE` |
 
 ## Instructions
 
 ### Compilation
 
-Compile the source files together with your own `main.c` using `cc`. You can specify any positive buffer size with the `-D BUFFER_SIZE=n` flag:
+Compile the project files together with your own `main.c`. `BUFFER_SIZE` can be set at compile time:
 
-```bash
+```sh
 cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c main.c -o gnl
 ```
 
-It also compiles without the `-D` flag, falling back to the default `BUFFER_SIZE` defined in `get_next_line.h`:
+If `-D BUFFER_SIZE` is not given, it defaults to `1024` (see `get_next_line.h`).
 
-```bash
-cc -Wall -Wextra -Werror get_next_line.c get_next_line_utils.c main.c -o gnl
-```
-
-### Usage Example
-
-Include `get_next_line.h` in your program, call `get_next_line(fd)` in a loop, and free each returned line after use:
+### Usage
 
 ```c
-#include "get_next_line.h"
 #include <fcntl.h>
 #include <stdio.h>
+#include "get_next_line.h"
 
 int	main(void)
 {
 	int		fd;
 	char	*line;
 
-	fd = open("example.txt", O_RDONLY);
+	fd = open("file.txt", O_RDONLY);
 	if (fd < 0)
 		return (1);
 	while ((line = get_next_line(fd)) != NULL)
@@ -67,62 +64,46 @@ int	main(void)
 }
 ```
 
+The caller owns the returned string and must `free` it.
+
 ### Testing
 
-Test with edge-case buffer sizes and memory leak detectors (such as AddressSanitizer or Valgrind):
+Try several buffer sizes, including extreme ones:
 
-```bash
-# Test with BUFFER_SIZE=1 and AddressSanitizer
-cc -Wall -Wextra -Werror -fsanitize=address -D BUFFER_SIZE=1 get_next_line.c get_next_line_utils.c main.c -o gnl && ./gnl
-
-# Test with a very large BUFFER_SIZE
-cc -Wall -Wextra -Werror -fsanitize=address -D BUFFER_SIZE=10000000 get_next_line.c get_next_line_utils.c main.c -o gnl && ./gnl
+```sh
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=1        ... && ./gnl
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=42       ... && ./gnl
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=9999     ... && ./gnl
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=10000000 ... && ./gnl
 ```
 
----
+Use `valgrind --leak-check=full ./gnl` to check for leaks. Also test an empty file, a file without a trailing newline, a file with only newlines, a very long single line, and an invalid file descriptor.
 
-## Algorithm & Implementation Details
+## Algorithm
 
-### Overview
+The function keeps the data that was read but not yet returned in a `static char *saved_buffer`. Each call does three steps:
 
-Because `read()` reads fixed chunks of up to `BUFFER_SIZE` bytes without stopping at `\n`—and advances the OS file offset irreversibly—a single `read()` call may either capture less than one line or overshoot into the next line.
+1. **`read_to_saved`** reads from `fd` and appends to `saved_buffer` until it contains a `\n` or `read` returns `0` (end of file). If `read` fails, everything is freed and `NULL` is returned.
+2. **`extract_line`** allocates and returns a copy of `saved_buffer` up to and including the first `\n` (or up to the end of the string if there is no `\n`).
+3. **`update_saved`** removes the returned line from `saved_buffer` by moving the remainder to the front. If nothing is left, the buffer is freed and set to `NULL`.
 
-To solve this, the implementation uses a **static stash** (`static char *saved_buffer`) to preserve unread leftover bytes between calls, structured into three distinct phases:
+### Why this approach
 
-1. **Read & Accumulate (`read_to_saved`)**
-   - Allocates a temporary buffer of `BUFFER_SIZE + 1` bytes.
-   - Loops while `saved_buffer` does not yet contain a `'\n'` (checked via `ft_strchr`).
-   - Calls `read(fd, buffer, BUFFER_SIZE)`. On error (`bytes == -1`), frees both `buffer` and `saved_buffer` and returns `NULL`. On EOF (`bytes == 0`), breaks out of the loop.
-   - Null-terminates `buffer` (`buffer[bytes] = '\0'`) and appends it to `saved_buffer` via `ft_strjoin`, which frees the previous `saved_buffer` to prevent leaks.
-   - Frees the temporary `buffer` before returning `saved_buffer`.
+- A **single static string** is simple to reason about and uses a single allocation for the leftover data, which keeps the memory handling easy to verify.
+- Moving the remainder to the front of the same buffer in `update_saved` avoids an extra allocation per call.
+- A plain `ft_strjoin` that frees the old buffer makes ownership clear: `saved_buffer` always owns exactly one allocation.
 
-2. **Extract Line (`extract_line`)**
-   - Measures the length of `saved_buffer` up to and including the first `'\n'` (or `'\0'` at EOF).
-   - Allocates a new string of exact length (`n_line + 1`), copies the line, null-terminates it, and returns it to the caller.
+### Handling very long lines
 
-3. **Trim & Update Stash (`update_saved`)**
-   - Locates the first `'\n'` in `saved_buffer`.
-   - If no `'\n'` is present (EOF reached), frees `saved_buffer` and returns `NULL`.
-   - Otherwise, allocates a new string containing only the characters *after* `'\n'`, frees the old `saved_buffer`, and returns the new remainder for the next call.
-
-### Justification
-
-- **Clean separation of concerns & 42 Norm compliance:** Splitting the logic into `read_to_saved`, `extract_line`, `update_saved`, and `free_all` keeps every function under 25 lines and within the 5-function-per-file limit.
-- **Minimal memory footprint:** Only the unprocessed remainder is retained in memory between calls; every returned line is tightly allocated to its exact size.
-- **Robust NULL and error handling:** Making `ft_strlen`, `ft_strchr`, and `ft_strjoin` safely handle `NULL` eliminates special-case initialization logic on the first call and simplifies error cleanup.
-
----
+Appending a small chunk to an ever-growing string with `ft_strjoin` copies the whole string every time, so total cost grows quadratically with the line length. To avoid this, `read_to_saved` doubles the size of each `read` on every loop iteration. A line of `N` bytes then needs only about `log N` reads and joins, and total copying stays close to linear.
 
 ## Resources
 
-### References
-- `man 2 read` — Linux Programmer's Manual for the `read()` system call.
-- `man 3 malloc` — Dynamic memory allocation documentation.
-- [GNU C Library: Low-Level Input/Output](https://www.gnu.org/software/libc/manual/html_node/Low_002dLevel-I_002fO.html) — File descriptors and file offsets.
-- [Static Variables in C (GeeksforGeeks)](https://www.geeksforgeeks.org/static-variables-in-c/) — Lifetime and scope of `static` variables.
+- `man 2 read`, `man 3 malloc`, `man 3 free`
+- [Static variables in C](https://en.wikipedia.org/wiki/Static_variable)
+- [File descriptor](https://en.wikipedia.org/wiki/File_descriptor)
+- Valgrind documentation: <https://valgrind.org/docs/manual/>
 
-### AI Usage
-AI (Gemini) was used as a learning assistant during this project for:
-- Explaining underlying concepts (OS file offsets, file descriptors, `static` variables, and UTF-8 byte handling with small `BUFFER_SIZE` values).
-- Reviewing code for edge cases, pointer bugs, memory leaks, and 42 Norminette compliance.
-- Assisting in structuring and formatting this `README.md`.
+### Use of AI
+
+AI (Claude) was used to review the code and to diagnose and fix a timeout on very long lines (the quadratic cost of repeated `ft_strjoin` calls), and to draft this README. All code was reviewed, tested and understood before being submitted.
