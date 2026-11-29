@@ -6,7 +6,7 @@
 /*   By: kpiwan <kpiwan@student.42bangkok.com>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 20:04:56 by kpiwan            #+#    #+#             */
-/*   Updated: 2026/09/20 21:03:59 by kpiwan           ###   ########.fr       */
+/*   Updated: 2026/09/27 15:55:41 by kpiwan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,5 +14,21 @@
 
 char	*get_next_line(int fd)
 {
-	return (NULL);
+	char	*buffer;
+	char	*rtnshr;
+	int		chrread;
+	int		writertn;
+	int		counter;
+
+	while (buffer[0] != '\n')
+	{
+		chrread = read(fd, buffer, 1);
+		counter++;
+	}
+	rtnshr = calloc(counter, sizeof(char));
+	chrread = read(fd, buffer, counter);
+	rtnshr = buffer;
+	(void)chrread;
+	(void)writertn;
+	return (rtnshr);
 }
