@@ -6,7 +6,7 @@
 /*   By: kpiwan <kpiwan@student.42bangkok.com>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 20:04:56 by kpiwan            #+#    #+#             */
-/*   Updated: 2026/11/29 16:37:23 by kpiwan           ###   ########.fr       */
+/*   Updated: 2026/11/29 18:35:06 by kpiwan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -114,6 +114,11 @@ char	*get_next_line(int fd)
 		return (NULL);
 	}
 	line = extract_line(saved_buffer);
+	if (!line)
+	{
+		saved_buffer = free_all(saved_buffer, NULL);
+		return (NULL);
+	}
 	saved_buffer = update_saved(saved_buffer);
 	return (line);
 }
