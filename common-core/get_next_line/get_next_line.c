@@ -6,7 +6,7 @@
 /*   By: kpiwan <kpiwan@student.42bangkok.com>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 20:04:56 by kpiwan            #+#    #+#             */
-/*   Updated: 2026/11/29 18:35:06 by kpiwan           ###   ########.fr       */
+/*   Updated: 2026/11/29 18:44:29 by kpiwan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ char	*update_saved(char *saved_buffer)
 	i = 0;
 	while (saved_buffer[i] && saved_buffer[i] != '\n')
 		i++;
-	if (!saved_buffer[i])
+	if (!saved_buffer[i] || !saved_buffer[i + 1])
 	{
 		free(saved_buffer);
 		return (NULL);
