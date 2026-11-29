@@ -6,7 +6,7 @@
 /*   By: kpiwan <kpiwan@student.42bangkok.com>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 20:04:56 by kpiwan            #+#    #+#             */
-/*   Updated: 2026/11/29 18:44:29 by kpiwan           ###   ########.fr       */
+/*   Updated: 2026/11/29 18:52:34 by kpiwan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,9 +40,8 @@ char	*extract_line(char *saved_buffer)
 
 char	*update_saved(char *saved_buffer)
 {
-	int		i;
-	int		j;
-	char	*new_saved;
+	int	i;
+	int	j;
 
 	i = 0;
 	while (saved_buffer[i] && saved_buffer[i] != '\n')
@@ -52,19 +51,12 @@ char	*update_saved(char *saved_buffer)
 		free(saved_buffer);
 		return (NULL);
 	}
-	new_saved = malloc(ft_strlen(saved_buffer) - i);
-	if (!new_saved)
-	{
-		free(saved_buffer);
-		return (NULL);
-	}
 	i++;
 	j = 0;
 	while (saved_buffer[i])
-		new_saved[j++] = saved_buffer[i++];
-	new_saved[j] = '\0';
-	free(saved_buffer);
-	return (new_saved);
+		saved_buffer[j++] = saved_buffer[i++];
+	saved_buffer[j] = '\0';
+	return (saved_buffer);
 }
 
 static char	*free_all(char *s1, char *s2)
