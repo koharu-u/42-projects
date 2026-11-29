@@ -6,11 +6,12 @@
 /*   By: kpiwan <kpiwan@student.42bangkok.com>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 20:04:56 by kpiwan            #+#    #+#             */
-/*   Updated: 2026/11/29 20:20:09 by kpiwan           ###   ########.fr       */
+/*   Updated: 2026/11/29 20:38:10 by kpiwan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
+#include <stddef.h>
 
 char	*extract_line(char *saved_buffer)
 {
@@ -77,7 +78,7 @@ static char	*read_to_saved(int fd, char *saved_buffer)
 	if (ft_strchr(saved_buffer, '\n'))
 		return (saved_buffer);
 	len = ft_strlen(saved_buffer);
-	cap = BUFFER_SIZE + 1;
+	cap = (size_t)BUFFER_SIZE + 1;
 	bytes = 1;
 	while (bytes > 0)
 	{
