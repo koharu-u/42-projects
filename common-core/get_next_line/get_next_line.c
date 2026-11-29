@@ -6,7 +6,7 @@
 /*   By: kpiwan <kpiwan@student.42bangkok.com>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 20:04:56 by kpiwan            #+#    #+#             */
-/*   Updated: 2026/11/29 19:28:50 by kpiwan           ###   ########.fr       */
+/*   Updated: 2026/11/29 20:20:09 by kpiwan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,26 +70,27 @@ static char	*free_all(char *s1, char *s2)
 
 static char	*read_to_saved(int fd, char *saved_buffer)
 {
-	char	*buffer;
+	size_t	len;
+	size_t	cap;
 	ssize_t	bytes;
-	size_t	size;
 
-	size = BUFFER_SIZE;
+	if (ft_strchr(saved_buffer, '\n'))
+		return (saved_buffer);
+	len = ft_strlen(saved_buffer);
+	cap = BUFFER_SIZE + 1;
 	bytes = 1;
-	while (bytes > 0 && !ft_strchr(saved_buffer, '\n'))
+	while (bytes > 0)
 	{
-		buffer = malloc(size + 1);
-		if (!buffer)
-			return (free_all(NULL, saved_buffer));
-		bytes = read(fd, buffer, size);
-		if (bytes == -1)
-			return (free_all(buffer, saved_buffer));
-		buffer[bytes] = '\0';
-		saved_buffer = ft_strjoin(saved_buffer, buffer);
-		free(buffer);
+		saved_buffer = ft_grow(saved_buffer, len, &cap);
 		if (!saved_buffer)
 			return (NULL);
-		size *= 2;
+		bytes = read(fd, saved_buffer + len, BUFFER_SIZE);
+		if (bytes == -1)
+			return (free_all(saved_buffer, NULL));
+		saved_buffer[len + bytes] = '\0';
+		if (ft_strchr(saved_buffer + len, '\n'))
+			break ;
+		len += bytes;
 	}
 	return (saved_buffer);
 }

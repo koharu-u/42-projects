@@ -6,7 +6,7 @@
 /*   By: kpiwan <kpiwan@student.42bangkok.com>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 20:09:50 by kpiwan            #+#    #+#             */
-/*   Updated: 2026/11/29 16:37:35 by kpiwan           ###   ########.fr       */
+/*   Updated: 2026/11/29 20:20:18 by kpiwan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,4 +61,29 @@ size_t	ft_strlen(const char *s)
 	while (*s++)
 		cnt++;
 	return (cnt);
+}
+
+char	*ft_grow(char *s, size_t len, size_t *cap)
+{
+	char	*ptr;
+	size_t	i;
+
+	if (s && *cap >= len + BUFFER_SIZE + 1)
+		return (s);
+	while (*cap < len + BUFFER_SIZE + 1)
+		*cap *= 2;
+	ptr = malloc(*cap);
+	if (!ptr)
+	{
+		free(s);
+		return (NULL);
+	}
+	i = 0;
+	while (s && i < len)
+	{
+		ptr[i] = s[i];
+		i++;
+	}
+	free(s);
+	return (ptr);
 }

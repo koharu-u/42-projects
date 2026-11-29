@@ -6,7 +6,7 @@
 /*   By: kpiwan <kpiwan@student.42bangkok.com>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 20:05:05 by kpiwan            #+#    #+#             */
-/*   Updated: 2026/11/29 16:37:31 by kpiwan           ###   ########.fr       */
+/*   Updated: 2026/11/29 20:20:13 by kpiwan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,5 +24,6 @@ char	*get_next_line(int fd);
 char	*ft_strchr(const char *s, int c);
 char	*ft_strjoin(char *s1, char const *s2);
 size_t	ft_strlen(const char *s);
+char	*ft_grow(char *s, size_t len, size_t *cap);
 
 #endif
