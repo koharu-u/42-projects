@@ -24,7 +24,7 @@ char	*get_next_line(int fd);
 | File | Content |
 | --- | --- |
 | `get_next_line.c` | `get_next_line`, `read_to_saved`, `extract_line`, `update_saved`, `free_all` |
-| `get_next_line_utils.c` | `ft_strchr`, `ft_strjoin`, `ft_strlen` |
+| `get_next_line_utils.c` | `ft_strchr`, `ft_strjoin`, `ft_strlen` `ft_glow` |
 | `get_next_line.h` | Prototypes, includes and the default `BUFFER_SIZE` |
 
 ## Instructions
@@ -86,12 +86,6 @@ The function keeps the data that was read but not yet returned in a `static char
 1. **`read_to_saved`** reads from `fd` and appends to `saved_buffer` until it contains a `\n` or `read` returns `0` (end of file). If `read` fails, everything is freed and `NULL` is returned.
 2. **`extract_line`** allocates and returns a copy of `saved_buffer` up to and including the first `\n` (or up to the end of the string if there is no `\n`).
 3. **`update_saved`** removes the returned line from `saved_buffer` by moving the remainder to the front. If nothing is left, the buffer is freed and set to `NULL`.
-
-### Why this approach
-
-- A **single static string** is simple to reason about and uses a single allocation for the leftover data, which keeps the memory handling easy to verify.
-- Moving the remainder to the front of the same buffer in `update_saved` avoids an extra allocation per call.
-- A plain `ft_strjoin` that frees the old buffer makes ownership clear: `saved_buffer` always owns exactly one allocation.
 
 ### Handling very long lines
 
