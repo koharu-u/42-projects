@@ -6,7 +6,7 @@
 /*   By: kpiwan <kpiwan@student.42bangkok.com>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 20:04:56 by kpiwan            #+#    #+#             */
-/*   Updated: 2026/11/29 18:52:34 by kpiwan           ###   ########.fr       */
+/*   Updated: 2026/11/29 19:08:48 by kpiwan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,20 +73,23 @@ static char	*read_to_saved(int fd, char *saved_buffer)
 	char	*buffer;
 	ssize_t	bytes;
 
+	if (ft_strchr(saved_buffer, '\n'))
+		return (saved_buffer);
 	buffer = malloc(BUFFER_SIZE + 1);
 	if (!buffer)
 		return (free_all(NULL, saved_buffer));
-	while (!ft_strchr(saved_buffer, '\n'))
+	bytes = 1;
+	while (bytes > 0)
 	{
 		bytes = read(fd, buffer, BUFFER_SIZE);
 		if (bytes == -1)
 			return (free_all(buffer, saved_buffer));
-		if (bytes == 0)
-			break ;
 		buffer[bytes] = '\0';
 		saved_buffer = ft_strjoin(saved_buffer, buffer);
 		if (!saved_buffer)
 			return (free_all(buffer, NULL));
+		if (ft_strchr(buffer, '\n'))
+			break ;
 	}
 	free(buffer);
 	return (saved_buffer);
