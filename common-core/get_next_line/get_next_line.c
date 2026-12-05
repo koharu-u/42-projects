@@ -6,18 +6,17 @@
 /*   By: kpiwan <kpiwan@student.42bangkok.com>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 20:04:56 by kpiwan            #+#    #+#             */
-/*   Updated: 2026/11/29 20:38:10 by kpiwan           ###   ########.fr       */
+/*   Updated: 2026/12/05 09:58:37 by kpiwan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
-#include <stddef.h>
 
-char	*extract_line(char *saved_buffer)
+static char	*extract_line(char *saved_buffer)
 {
 	char	*buff_line;
-	int		n_line;
-	int		i;
+	size_t	n_line;
+	size_t	i;
 
 	if (!saved_buffer || !saved_buffer[0])
 		return (NULL);
@@ -39,10 +38,10 @@ char	*extract_line(char *saved_buffer)
 	return (buff_line);
 }
 
-char	*update_saved(char *saved_buffer)
+static char	*update_saved(char *saved_buffer)
 {
-	int	i;
-	int	j;
+	size_t	i;
+	size_t	j;
 
 	i = 0;
 	while (saved_buffer[i] && saved_buffer[i] != '\n')
