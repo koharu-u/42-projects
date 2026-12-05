@@ -24,7 +24,7 @@ char	*get_next_line(int fd);
 | File | Content |
 | --- | --- |
 | `get_next_line.c` | `get_next_line`, `read_to_saved`, `extract_line`, `update_saved`, `free_all` |
-| `get_next_line_utils.c` | `ft_strchr`, `ft_strjoin`, `ft_strlen` `ft_grow` |
+| `get_next_line_utils.c` | `ft_strchr`, `ft_strlen`, `ft_grow` |
 | `get_next_line.h` | Prototypes, includes and the default `BUFFER_SIZE` |
 
 ## Instructions
